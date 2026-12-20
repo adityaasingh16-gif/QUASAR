@@ -1,0 +1,6 @@
+{
+  "name": "VPPCOE&VA Digital Campus",
+  "description": "QUASAR 5.0 3D Campus Digital Twin and Intelligent Wayfinding Ecosystem for Vasantdada Patil Pratishthan's College of Engineering & Visual Arts.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

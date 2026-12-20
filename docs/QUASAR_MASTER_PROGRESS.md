@@ -1,0 +1,11 @@
+# QUASAR 5.0 — Master Execution Progress
+
+Latest acceptance continuation — release acceptance remains open. See [QUASAR_FINAL_ACCEPTANCE_CONTINUATION.md](QUASAR_FINAL_ACCEPTANCE_CONTINUATION.md) for current focused test evidence and outstanding live and human checks. Historical phase entries below retain their original evidence.
+
+| Phase | Code | Integration | Tests | Final status |
+|---|---|---|---|---|
+| 4 — Auth, RBAC, Admin & Outbox Security | Implemented (`auth.ts`, `admin.ts`, `phase4-pg.ts`, `security/`, `202612200001_phase4_admin_security`, `07_phase4_security.sql`) | Applied to `quasar_dev` (`quasar` schema) & reconciled via Prisma `migrate resolve` | Offline `phase4-auth-admin.test.ts` + Live `quasar_dev` verification (DML/column denial, rollback, concurrent `outbox_state` lock, login/logout/revocation, stale `If-Match` 409, `012 -> 001` = `87.01 m`) | **COMPLETE** |
+| 5 — Events, Conditions, Announcements & SSE | Implemented (`202612200002`, `08_phase5_security.sql`, `phase5-pg.ts`, `events-conditions.ts`, `route-engine.ts`) | Applied to `quasar_dev`, wired into `app.ts`, `server.ts`, and `frontend/src/data/routeApi.ts` (`EventSource`) | `phase5-events-conditions.test.ts` + Live `quasar_dev` verification (DML denial, condition lifecycle, `OutboxTailer` delivery, `run_lifecycle_tick`) | **COMPLETE** |
+| 6 — QR Identities, Aliases, Visitor Profiles | Implemented (`202612200003`, `09_phase6_security.sql`, `phase6-7-pg.ts`, `phase6-7.ts`) | Applied to `quasar_dev` (4 `visitor_profiles`, 161 `qr_identities`), wired into `app.ts`, `server.ts`, and `frontend/src/data/campusApi.ts` | `phase6-7.test.ts` + Live `quasar_dev` verification (`MAIN-ENTRANCE`, `012 -> F0-012`, DML denial) | **COMPLETE** |
+| 7 — Research, Usability & Allowlisted Analytics | Implemented (`202612200004`, `10_phase7_security.sql`, `phase6-7-pg.ts`, `phase6-7.ts`) | Applied to `quasar_dev`, wired into `app.ts`, `server.ts`, and `frontend/src/data/campusApi.ts` | `phase6-7.test.ts` + Live `quasar_dev` verification (allowlist, `SECURITY DEFINER` inserts, DML denial) | **COMPLETE** |
+| 8 — Full Verification & Production Build | All backend & frontend source verified | `quasar_dev` has 5/5 Prisma migrations applied (`Database schema is up to date!`) | Backend `tsc --noEmit` + `35/35` tests passing; Frontend `tsc --noEmit` + `vite build` | **COMPLETE** |

@@ -1,0 +1,160 @@
+{
+  "canonicalSelections": [],
+  "reviewStatus": "pending human review",
+  "assets": [
+    {
+      "floor": 0,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 614,
+      "aspect": 2.44299674267101,
+      "bytes": 83693,
+      "sha256": "b3b2f6e984fce700a83ea251342b28eab83a9230171f1bb2de88f2c7615813c9"
+    },
+    {
+      "floor": 0,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-0.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1163,
+      "aspect": 1.3757523645743766,
+      "bytes": 177390,
+      "sha256": "da3bc584a38664da7b4de2a369a7492be5ada403e298e0f9c002e15208b35de8"
+    },
+    {
+      "floor": 1,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 611,
+      "aspect": 2.454991816693944,
+      "bytes": 78351,
+      "sha256": "17699ac08d79d1adffd43ddc29c2d1bdf33193b5aef711dd2e1a07597625f67d"
+    },
+    {
+      "floor": 1,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-1.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1243,
+      "aspect": 1.2872083668543846,
+      "bytes": 166482,
+      "sha256": "adef9456d10512d0e0f38a014c5f3b8287dd622b65c2326b4f9e8fdee5b967c3"
+    },
+    {
+      "floor": 2,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 591,
+      "aspect": 2.5380710659898478,
+      "bytes": 71745,
+      "sha256": "80b7d78a96924e000fcac3bd325bac4ab8e210c48bb5e1d3d613bd389f0b6eee"
+    },
+    {
+      "floor": 2,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-2.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1182,
+      "aspect": 1.353637901861252,
+      "bytes": 161484,
+      "sha256": "20046fad076e000de78dd0e13c186d60ce30bb9fd709439ac9c7a60c9a74600f"
+    },
+    {
+      "floor": 3,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 600,
+      "aspect": 2.5,
+      "bytes": 71939,
+      "sha256": "a7aeb34c9c2db70052954cff7d667c3b3f60522445145ba5299d02b3b3e9534a"
+    },
+    {
+      "floor": 3,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-3.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1203,
+      "aspect": 1.3300083125519535,
+      "bytes": 159570,
+      "sha256": "f0a52d791718ca7f9a7ec350b348ae8d4de53cc887374fa4ec99ba36f6148b0f"
+    },
+    {
+      "floor": 4,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 635,
+      "aspect": 2.3622047244094486,
+      "bytes": 72577,
+      "sha256": "7f7c0940398607f44b58f4a571a35f9ad2faf462783c1df8eb4c23064a935bfc"
+    },
+    {
+      "floor": 4,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-4.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1293,
+      "aspect": 1.237432327919567,
+      "bytes": 166267,
+      "sha256": "506adbfbb588c522f0dd7489e93b52af813a3e41f50e9518cea994680b22713d"
+    },
+    {
+      "floor": 5,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 587,
+      "aspect": 2.5553662691652472,
+      "bytes": 70698,
+      "sha256": "8810b1de0b90382dae3eb5b289197aa3580bcab4d412def2301827a6195fad19"
+    },
+    {
+      "floor": 5,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-5.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1112,
+      "aspect": 1.4388489208633093,
+      "bytes": 158213,
+      "sha256": "390d0df196f4fa7162ff42e33acb2f74040370d0e651340f89a362f3f17ed5dd"
+    },
+    {
+      "floor": 6,
+      "variant": "embedded_registered",
+      "source": "campus.json",
+      "format": "jpeg",
+      "width": 1500,
+      "height": 583,
+      "aspect": 2.5728987993138936,
+      "bytes": 78691,
+      "sha256": "da4f1a0185759fa72a799a2a20c0b949be1873f8b83e328063e3543d3dd430d7"
+    },
+    {
+      "floor": 6,
+      "variant": "overlay_sheet",
+      "source": "overlays/floor-6.jpg",
+      "format": "jpeg",
+      "width": 1600,
+      "height": 1005,
+      "aspect": 1.592039800995025,
+      "bytes": 162523,
+      "sha256": "f36c96d40fcff53c066996c7b9501dd59b4455cab53890ae3ca1eb6da02d9d47"
+    }
+  ]
+}

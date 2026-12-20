@@ -1,0 +1,254 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/quasar"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["quasar"]
+}
+
+model source_documents {
+  id          String   @id
+  source_path String
+  content     Bytes
+  recorded_at DateTime @default(now()) @db.Timestamptz(6)
+  import_runs import_runs[]
+  records     source_records[]
+  @@schema("quasar")
+}
+
+model import_runs {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  document_id String
+  started_at  DateTime @default(now()) @db.Timestamptz(6)
+  finished_at DateTime? @db.Timestamptz(6)
+  status      String
+  counts      Json     @default("{}")
+  issues      Json     @default("[]")
+  document    source_documents @relation(fields: [document_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@schema("quasar")
+}
+
+model source_records {
+  id          String @id
+  document_id String
+  collection  String
+  ordinal     Int
+  record      Json
+  document    source_documents @relation(fields: [document_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  campus      campuses?
+  floor       floors?
+  room        rooms?
+  unlocated   unlocated_spaces?
+  core        vertical_cores?
+  node        nav_nodes?
+  edge        nav_edges?
+  @@unique([document_id, collection, ordinal])
+  @@schema("quasar")
+}
+
+model campuses {
+  id               String @id
+  source_record_id String @unique
+  px_per_metre     Float  @db.DoublePrecision
+  floor_height_m   Float  @db.DoublePrecision
+  geometry         Json
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  buildings        buildings[]
+  unlocated        unlocated_spaces[]
+  @@schema("quasar")
+}
+
+model buildings {
+  id        String @id
+  campus_id String
+  name      String
+  campus    campuses @relation(fields: [campus_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  floors    floors[]
+  cores     vertical_cores[]
+  @@index([campus_id], map: "buildings_campus_idx")
+  @@schema("quasar")
+}
+
+model floors {
+  id               String @id
+  building_id      String
+  source_record_id String @unique
+  level            Int
+  name             String
+  drawing_page     Int
+  registration     Json
+  corners          Json
+  circulation      Json
+  walls            Json
+  notes            Json
+  building         buildings @relation(fields: [building_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  rooms            rooms[]
+  landings         vertical_core_landings[]
+  nodes            nav_nodes[]
+  variants         floor_asset_variants[]
+  @@unique([building_id, level])
+  @@unique([id, building_id, level])
+  @@schema("quasar")
+}
+
+model rooms {
+  id               String @id
+  building_id      String
+  floor_id         String
+  floor_level      Int
+  source_record_id String @unique
+  room_no          String
+  name             String
+  category         String
+  wing             String
+  polygon          Json
+  door             Json
+  drawing_area     Float? @db.DoublePrecision
+  schedule_type    String?
+  schedule_area    Float? @db.DoublePrecision
+  department_raw   String?
+  traced_area      Float @db.DoublePrecision
+  status           String
+  note             String?
+  source_page      Int
+  floor            floors @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onDelete: Restrict, onUpdate: NoAction)
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  nodes            nav_nodes[]
+  @@unique([id, building_id, floor_id, floor_level])
+  @@index([floor_id], map: "rooms_floor_idx")
+  @@index([status], map: "rooms_status_idx")
+  @@schema("quasar")
+}
+
+model unlocated_spaces {
+  id               String @id
+  campus_id        String
+  source_record_id String @unique
+  room_no          String
+  schedule_type    String
+  schedule_area    Float @db.DoublePrecision
+  campus           campuses @relation(fields: [campus_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([campus_id, room_no])
+  @@schema("quasar")
+}
+
+model vertical_cores {
+  id               String @id
+  building_id      String
+  source_record_id String @unique
+  kind             String
+  routable         Boolean @default(false)
+  geometry         Json
+  building         buildings @relation(fields: [building_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  landings         vertical_core_landings[]
+  nodes            nav_nodes[]
+  @@unique([id, building_id])
+  @@unique([id, building_id, kind])
+  @@schema("quasar")
+}
+
+model vertical_core_landings {
+  core_id     String
+  building_id String
+  floor_id    String
+  floor_level Int
+  core        vertical_cores @relation(fields: [core_id, building_id], references: [id, building_id], onDelete: Restrict, onUpdate: NoAction)
+  floor       floors @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onDelete: Restrict, onUpdate: NoAction)
+  nodes       nav_nodes[]
+  @@id([core_id, floor_id])
+  @@unique([core_id, building_id, floor_id, floor_level])
+  @@schema("quasar")
+}
+
+model nav_nodes {
+  id               String @id
+  building_id      String
+  floor_id         String
+  floor_level      Int
+  source_record_id String @unique
+  kind             String
+  x                Float @db.DoublePrecision
+  z                Float @db.DoublePrecision
+  room_id          String?
+  core_id          String?
+  core_kind        String?
+  floor            floors @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onDelete: Restrict, onUpdate: NoAction)
+  room             rooms? @relation(fields: [room_id, building_id, floor_id, floor_level], references: [id, building_id, floor_id, floor_level], onDelete: Restrict, onUpdate: NoAction)
+  core             vertical_cores? @relation(fields: [core_id, building_id, core_kind], references: [id, building_id, kind], onDelete: Restrict, onUpdate: NoAction)
+  landing          vertical_core_landings? @relation(fields: [core_id, building_id, floor_id, floor_level], references: [core_id, building_id, floor_id, floor_level], onDelete: Restrict, onUpdate: NoAction)
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  edges_a          nav_edges[] @relation("EndpointA")
+  edges_b          nav_edges[] @relation("EndpointB")
+  vertical_a       nav_edges[] @relation("VerticalA")
+  vertical_b       nav_edges[] @relation("VerticalB")
+  @@unique([id, building_id, floor_id, floor_level])
+  @@unique([id, building_id, floor_id, floor_level, core_id, core_kind])
+  @@index([floor_id], map: "nav_nodes_floor_idx")
+  @@index([room_id], map: "nav_nodes_room_idx")
+  @@schema("quasar")
+}
+
+model nav_edges {
+  id               String @id
+  source_record_id String @unique
+  building_id      String
+  node_a_id        String
+  floor_a_id       String
+  level_a          Int
+  node_b_id        String
+  floor_b_id       String
+  level_b          Int
+  kind             String
+  core_id          String?
+  core_kind        String?
+  distance_m       Float @db.DoublePrecision
+  accessible       Boolean
+  via_present      Boolean
+  source_record    source_records @relation(fields: [source_record_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  endpoint_a       nav_nodes @relation("EndpointA", fields: [node_a_id, building_id, floor_a_id, level_a], references: [id, building_id, floor_id, floor_level], onDelete: Restrict, onUpdate: NoAction)
+  endpoint_b       nav_nodes @relation("EndpointB", fields: [node_b_id, building_id, floor_b_id, level_b], references: [id, building_id, floor_id, floor_level], onDelete: Restrict, onUpdate: NoAction)
+  vertical_a       nav_nodes? @relation("VerticalA", fields: [node_a_id, building_id, floor_a_id, level_a, core_id, core_kind], references: [id, building_id, floor_id, floor_level, core_id, core_kind], onDelete: Restrict, onUpdate: NoAction)
+  vertical_b       nav_nodes? @relation("VerticalB", fields: [node_b_id, building_id, floor_b_id, level_b, core_id, core_kind], references: [id, building_id, floor_id, floor_level, core_id, core_kind], onDelete: Restrict, onUpdate: NoAction)
+  via_points       nav_edge_via_points[]
+  @@index([node_a_id], map: "nav_edges_node_a_idx")
+  @@index([node_b_id], map: "nav_edges_node_b_idx")
+  @@schema("quasar")
+}
+
+model nav_edge_via_points {
+  edge_id String
+  ordinal Int
+  x       Float @db.DoublePrecision
+  z       Float @db.DoublePrecision
+  edge    nav_edges @relation(fields: [edge_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@id([edge_id, ordinal])
+  @@schema("quasar")
+}
+
+model media_assets {
+  id          String @id
+  format      String
+  width       Int
+  height      Int
+  content     Bytes
+  byte_length Int
+  variants    floor_asset_variants[]
+  @@schema("quasar")
+}
+
+model floor_asset_variants {
+  floor_id    String
+  variant     String
+  asset_id    String
+  source_name String
+  floor       floors @relation(fields: [floor_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  asset       media_assets @relation(fields: [asset_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([floor_id, variant])
+  @@index([asset_id], map: "floor_asset_variants_asset_idx")
+  @@schema("quasar")
+}

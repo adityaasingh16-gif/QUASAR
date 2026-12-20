@@ -1,0 +1,45 @@
+# Environment files and secrets (keep documented templates)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.aws/credentials
+.azure/
+.gcloud/
+
+# Dependencies and virtual environments
+**/node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+# Generated builds and test output
+build/
+dist/
+coverage/
+.next/
+out/
+*.log
+
+# Local databases and database dumps
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Local tooling and operating-system files
+.DS_Store
+Thumbs.db
+.cache/
+.terraform/
+*.tfstate
+*.tfstate.*

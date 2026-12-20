@@ -1,0 +1,450 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["quasar_q04"]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model admin_sessions {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String
+  token_key_id      String
+  token_hmac_sha256 String      @db.Char(64)
+  csrf_hmac_sha256  String      @db.Char(64)
+  created_at        DateTime    @default(now()) @db.Timestamptz(6)
+  idle_expires_at   DateTime    @db.Timestamptz(6)
+  expires_at        DateTime    @db.Timestamptz(6)
+  revoked_at        DateTime?   @db.Timestamptz(6)
+  admin_users       admin_users @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([token_key_id, token_hmac_sha256])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model admin_users {
+  id                                                                                String                      @id
+  role                                                                              String
+  is_active                                                                         Boolean                     @default(true)
+  admin_sessions                                                                    admin_sessions[]
+  audit_logs                                                                        audit_logs[]
+  event_manager_assignments_event_manager_assignments_assigned_byToadmin_users      event_manager_assignments[] @relation("event_manager_assignments_assigned_byToadmin_users")
+  event_manager_assignments_event_manager_assignments_manager_admin_idToadmin_users event_manager_assignments[] @relation("event_manager_assignments_manager_admin_idToadmin_users")
+  events_events_created_byToadmin_users                                             events[]                    @relation("events_created_byToadmin_users")
+  events_events_owner_admin_idToadmin_users                                         events[]                    @relation("events_owner_admin_idToadmin_users")
+  floor_asset_reviews                                                               floor_asset_reviews[]
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model audit_logs {
+  id             BigInt         @id @default(autoincrement())
+  actor_admin_id String
+  domain         String
+  entity_type    String
+  entity_id      String
+  action         String
+  revision       BigInt
+  details        Json
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  admin_users    admin_users    @relation(fields: [actor_admin_id], references: [id], onUpdate: NoAction)
+  data_revisions data_revisions @relation(fields: [domain], references: [domain], onUpdate: NoAction)
+
+  @@schema("quasar_q04")
+}
+
+model buildings {
+  id             String           @id
+  name           String
+  floors         floors[]
+  vertical_cores vertical_cores[]
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model data_revisions {
+  domain        String          @id
+  revision      BigInt
+  audit_logs    audit_logs[]
+  outbox_events outbox_events[]
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model event_manager_assignments {
+  event_id                                                            String
+  manager_admin_id                                                    String
+  assigned_by                                                         String
+  active                                                              Boolean     @default(true)
+  assigned_at                                                         DateTime    @default(now()) @db.Timestamptz(6)
+  revoked_at                                                          DateTime?   @db.Timestamptz(6)
+  admin_users_event_manager_assignments_assigned_byToadmin_users      admin_users @relation("event_manager_assignments_assigned_byToadmin_users", fields: [assigned_by], references: [id], onUpdate: NoAction)
+  events                                                              events      @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  admin_users_event_manager_assignments_manager_admin_idToadmin_users admin_users @relation("event_manager_assignments_manager_admin_idToadmin_users", fields: [manager_admin_id], references: [id], onUpdate: NoAction)
+
+  @@id([event_id, manager_admin_id])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model event_nav_edges {
+  id                                                                                                          String                 @id
+  event_id                                                                                                    String
+  a_kind                                                                                                      String
+  a_perm_id                                                                                                   String?
+  a_event_id                                                                                                  String?
+  a_building_id                                                                                               String
+  a_floor_id                                                                                                  String
+  a_floor_level                                                                                               Int
+  b_kind                                                                                                      String
+  b_perm_id                                                                                                   String?
+  b_event_id                                                                                                  String?
+  b_building_id                                                                                               String
+  b_floor_id                                                                                                  String
+  b_floor_level                                                                                               Int
+  a_key                                                                                                       String?                @default(dbgenerated("\nCASE\n    WHEN (a_kind = 'permanent'::text) THEN ('P:'::text || a_perm_id)\n    ELSE ('E:'::text || a_event_id)\nEND"))
+  b_key                                                                                                       String?                @default(dbgenerated("\nCASE\n    WHEN (b_kind = 'permanent'::text) THEN ('P:'::text || b_perm_id)\n    ELSE ('E:'::text || b_event_id)\nEND"))
+  distance_m                                                                                                  Float
+  via_json                                                                                                    Json?
+  nav_nodes_event_nav_edges_a_perm_id_a_building_id_a_floor_id_a_floor_levelTonav_nodes                       nav_nodes?             @relation("event_nav_edges_a_perm_id_a_building_id_a_floor_id_a_floor_levelTonav_nodes", fields: [a_perm_id, a_building_id, a_floor_id, a_floor_level], references: [id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  nav_nodes_event_nav_edges_b_perm_id_b_building_id_b_floor_id_b_floor_levelTonav_nodes                       nav_nodes?             @relation("event_nav_edges_b_perm_id_b_building_id_b_floor_id_b_floor_levelTonav_nodes", fields: [b_perm_id, b_building_id, b_floor_id, b_floor_level], references: [id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  event_nav_nodes_event_nav_edges_event_id_a_event_id_a_building_id_a_floor_id_a_floor_levelToevent_nav_nodes event_nav_nodes?       @relation("event_nav_edges_event_id_a_event_id_a_building_id_a_floor_id_a_floor_levelToevent_nav_nodes", fields: [event_id, a_event_id, a_building_id, a_floor_id, a_floor_level], references: [event_id, id, building_id, floor_id, floor_level], onDelete: Cascade, onUpdate: NoAction)
+  event_nav_nodes_event_nav_edges_event_id_b_event_id_b_building_id_b_floor_id_b_floor_levelToevent_nav_nodes event_nav_nodes?       @relation("event_nav_edges_event_id_b_event_id_b_building_id_b_floor_id_b_floor_levelToevent_nav_nodes", fields: [event_id, b_event_id, b_building_id, b_floor_id, b_floor_level], references: [event_id, id, building_id, floor_id, floor_level], onDelete: Cascade, onUpdate: NoAction)
+  events                                                                                                      events                 @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  temporary_conditions                                                                                        temporary_conditions[]
+
+  @@unique([event_id, id])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model event_nav_nodes {
+  id                                                                                                          String                 @id
+  event_id                                                                                                    String
+  building_id                                                                                                 String
+  floor_id                                                                                                    String
+  floor_level                                                                                                 Int
+  kind                                                                                                        String
+  venue_id                                                                                                    String?
+  x                                                                                                           Float
+  z                                                                                                           Float
+  event_nav_edges_event_nav_edges_event_id_a_event_id_a_building_id_a_floor_id_a_floor_levelToevent_nav_nodes event_nav_edges[]      @relation("event_nav_edges_event_id_a_event_id_a_building_id_a_floor_id_a_floor_levelToevent_nav_nodes")
+  event_nav_edges_event_nav_edges_event_id_b_event_id_b_building_id_b_floor_id_b_floor_levelToevent_nav_nodes event_nav_edges[]      @relation("event_nav_edges_event_id_b_event_id_b_building_id_b_floor_id_b_floor_levelToevent_nav_nodes")
+  events                                                                                                      events                 @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  event_venues_event_nav_nodes_event_id_venue_idToevent_venues                                                event_venues?          @relation("event_nav_nodes_event_id_venue_idToevent_venues", fields: [event_id, venue_id], references: [event_id, id], onDelete: NoAction, onUpdate: NoAction)
+  floors                                                                                                      floors                 @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onUpdate: NoAction)
+  event_venues_event_venues_event_id_event_node_id_building_id_floor_id_floor_levelToevent_nav_nodes          event_venues[]         @relation("event_venues_event_id_event_node_id_building_id_floor_id_floor_levelToevent_nav_nodes")
+  temporary_conditions                                                                                        temporary_conditions[]
+
+  @@unique([event_id, id, building_id, floor_id, floor_level])
+  @@unique([event_id, id])
+  @@unique([event_id, venue_id])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model event_venues {
+  id                                                                                                    String           @id
+  event_id                                                                                              String
+  building_id                                                                                           String
+  floor_id                                                                                              String
+  floor_level                                                                                           Int
+  name                                                                                                  String
+  room_id                                                                                               String?
+  event_node_id                                                                                         String?
+  event_nav_nodes_event_nav_nodes_event_id_venue_idToevent_venues                                       event_nav_nodes? @relation("event_nav_nodes_event_id_venue_idToevent_venues")
+  event_nav_nodes_event_venues_event_id_event_node_id_building_id_floor_id_floor_levelToevent_nav_nodes event_nav_nodes? @relation("event_venues_event_id_event_node_id_building_id_floor_id_floor_levelToevent_nav_nodes", fields: [event_id, event_node_id, building_id, floor_id, floor_level], references: [event_id, id, building_id, floor_id, floor_level], onDelete: NoAction, onUpdate: NoAction, map: "event_venue_node_fk")
+  events                                                                                                events           @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  floors                                                                                                floors           @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onUpdate: NoAction)
+  rooms                                                                                                 rooms?           @relation(fields: [room_id, building_id, floor_id, floor_level], references: [id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  qr_identities                                                                                         qr_identities[]
+
+  @@unique([event_id, event_node_id])
+  @@unique([event_id, id])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model events {
+  id                                             String                      @id
+  title                                          String
+  created_by                                     String
+  owner_admin_id                                 String
+  status                                         String
+  starts_at                                      DateTime                    @db.Timestamptz(6)
+  ends_at                                        DateTime                    @db.Timestamptz(6)
+  version                                        Int                         @default(1)
+  event_manager_assignments                      event_manager_assignments[]
+  event_nav_edges                                event_nav_edges[]
+  event_nav_nodes                                event_nav_nodes[]
+  event_venues                                   event_venues[]
+  admin_users_events_created_byToadmin_users     admin_users                 @relation("events_created_byToadmin_users", fields: [created_by], references: [id], onUpdate: NoAction)
+  admin_users_events_owner_admin_idToadmin_users admin_users                 @relation("events_owner_admin_idToadmin_users", fields: [owner_admin_id], references: [id], onUpdate: NoAction)
+  temporary_conditions                           temporary_conditions[]
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model floor_asset_reviews {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  floor_id               String
+  variant_id             String
+  embedded_sha256        String                   @db.Char(64)
+  overlay_sha256         String                   @db.Char(64)
+  reviewer_admin_id      String
+  reviewed_at            DateTime                 @default(now()) @db.Timestamptz(6)
+  visual_result          String
+  corner_alignment       String
+  decision               String
+  rationale              String
+  evidence_ref           String
+  floor_asset_variants   floor_asset_variants     @relation(fields: [floor_id, variant_id], references: [floor_id, id], onUpdate: NoAction)
+  admin_users            admin_users              @relation(fields: [reviewer_admin_id], references: [id], onUpdate: NoAction)
+  floor_asset_selections floor_asset_selections[]
+
+  @@unique([id, floor_id, variant_id, decision])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model floor_asset_selections {
+  floor_id             String               @id
+  variant_id           String
+  review_id            String               @db.Uuid
+  review_decision      String               @default("approved")
+  floor_asset_variants floor_asset_variants @relation(fields: [floor_id, variant_id], references: [floor_id, id], onUpdate: NoAction)
+  floor_asset_reviews  floor_asset_reviews  @relation(fields: [review_id, floor_id, variant_id, review_decision], references: [id, floor_id, variant_id, decision], onUpdate: NoAction)
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model floor_asset_variants {
+  id                     String                   @id
+  floor_id               String
+  asset_id               String
+  variant                String
+  floor_asset_reviews    floor_asset_reviews[]
+  floor_asset_selections floor_asset_selections[]
+  media_assets           media_assets             @relation(fields: [asset_id], references: [id], onUpdate: NoAction)
+  floors                 floors                   @relation(fields: [floor_id], references: [id], onUpdate: NoAction)
+
+  @@unique([floor_id, id])
+  @@unique([floor_id, variant])
+  @@schema("quasar_q04")
+}
+
+model floors {
+  id                     String                   @id
+  building_id            String
+  level                  Int
+  event_nav_nodes        event_nav_nodes[]
+  event_venues           event_venues[]
+  floor_asset_variants   floor_asset_variants[]
+  buildings              buildings                @relation(fields: [building_id], references: [id], onUpdate: NoAction)
+  nav_nodes              nav_nodes[]
+  rooms                  rooms[]
+  vertical_core_landings vertical_core_landings[]
+
+  @@unique([building_id, level])
+  @@unique([id, building_id, level])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model media_assets {
+  id                   String                 @id
+  sha256               String                 @unique @db.Char(64)
+  mime_type            String
+  width_px             Int
+  height_px            Int
+  storage_key          String                 @unique
+  floor_asset_variants floor_asset_variants[]
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model nav_edges {
+  id                                                                String                 @id
+  building_id                                                       String
+  node_a                                                            String
+  floor_a                                                           String
+  level_a                                                           Int
+  node_b                                                            String
+  floor_b                                                           String
+  level_b                                                           Int
+  kind                                                              String
+  core_id                                                           String?
+  core_kind                                                         String?
+  distance_m                                                        Float
+  via_json                                                          Json?
+  vertical_cores                                                    vertical_cores?        @relation(fields: [core_id, building_id, core_kind], references: [id, building_id, kind], onUpdate: NoAction)
+  nav_nodes_nav_edges_node_a_building_id_floor_a_level_aTonav_nodes nav_nodes              @relation("nav_edges_node_a_building_id_floor_a_level_aTonav_nodes", fields: [node_a, building_id, floor_a, level_a], references: [id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  nav_nodes_nav_edges_node_b_building_id_floor_b_level_bTonav_nodes nav_nodes              @relation("nav_edges_node_b_building_id_floor_b_level_bTonav_nodes", fields: [node_b, building_id, floor_b, level_b], references: [id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  temporary_conditions                                              temporary_conditions[]
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model nav_nodes {
+  id                                                                                          String                  @id
+  building_id                                                                                 String
+  floor_id                                                                                    String
+  floor_level                                                                                 Int
+  kind                                                                                        String
+  room_id                                                                                     String?
+  core_id                                                                                     String?
+  core_kind                                                                                   String?
+  x                                                                                           Float
+  z                                                                                           Float
+  event_nav_edges_event_nav_edges_a_perm_id_a_building_id_a_floor_id_a_floor_levelTonav_nodes event_nav_edges[]       @relation("event_nav_edges_a_perm_id_a_building_id_a_floor_id_a_floor_levelTonav_nodes")
+  event_nav_edges_event_nav_edges_b_perm_id_b_building_id_b_floor_id_b_floor_levelTonav_nodes event_nav_edges[]       @relation("event_nav_edges_b_perm_id_b_building_id_b_floor_id_b_floor_levelTonav_nodes")
+  nav_edges_nav_edges_node_a_building_id_floor_a_level_aTonav_nodes                           nav_edges[]             @relation("nav_edges_node_a_building_id_floor_a_level_aTonav_nodes")
+  nav_edges_nav_edges_node_b_building_id_floor_b_level_bTonav_nodes                           nav_edges[]             @relation("nav_edges_node_b_building_id_floor_b_level_bTonav_nodes")
+  vertical_cores                                                                              vertical_cores?         @relation(fields: [core_id, building_id, core_kind], references: [id, building_id, kind], onUpdate: NoAction)
+  vertical_core_landings                                                                      vertical_core_landings? @relation(fields: [core_id, building_id, floor_id, floor_level], references: [core_id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  floors                                                                                      floors                  @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onUpdate: NoAction)
+  rooms                                                                                       rooms?                  @relation(fields: [room_id, building_id, floor_id, floor_level], references: [id, building_id, floor_id, floor_level], onUpdate: NoAction)
+  qr_identities                                                                               qr_identities[]
+  temporary_conditions                                                                        temporary_conditions[]
+
+  @@unique([id, building_id, floor_id, floor_level, core_id, core_kind])
+  @@unique([id, building_id, floor_id, floor_level])
+  @@unique([id, kind])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model outbox_events {
+  id             BigInt         @id
+  domain         String
+  revision       BigInt
+  entity_type    String
+  entity_id      String
+  action         String
+  payload        Json
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  data_revisions data_revisions @relation(fields: [domain], references: [domain], onUpdate: NoAction)
+
+  @@index([created_at])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model outbox_state {
+  singleton         Boolean @id @default(true)
+  last_event_id     BigInt
+  first_retained_id BigInt
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model qr_identities {
+  id               String        @id
+  code             String        @unique
+  target_type      String
+  room_id          String?
+  entrance_node_id String?
+  entrance_kind    String?       @default("entrance")
+  event_venue_id   String?
+  custom_path      String?
+  nav_nodes        nav_nodes?    @relation(fields: [entrance_node_id, entrance_kind], references: [id, kind], onDelete: Restrict, onUpdate: NoAction)
+  event_venues     event_venues? @relation(fields: [event_venue_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  rooms            rooms?        @relation(fields: [room_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model rooms {
+  id                   String                 @id
+  building_id          String
+  floor_id             String
+  floor_level          Int
+  name                 String
+  availability         String                 @default("open")
+  version              Int                    @default(1)
+  event_venues         event_venues[]
+  nav_nodes            nav_nodes[]
+  qr_identities        qr_identities[]
+  floors               floors                 @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onUpdate: NoAction)
+  temporary_conditions temporary_conditions[]
+
+  @@unique([id, building_id, floor_id, floor_level])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model temporary_conditions {
+  id              String           @id
+  event_id        String?
+  condition_type  String
+  room_id         String?
+  edge_id         String?
+  node_id         String?
+  node_kind       String?
+  core_id         String?
+  core_kind       String?
+  event_node_id   String?
+  event_edge_id   String?
+  title           String
+  status          String           @default("scheduled")
+  effective_start DateTime         @db.Timestamptz(6)
+  effective_end   DateTime         @db.Timestamptz(6)
+  version         Int              @default(1)
+  vertical_cores  vertical_cores?  @relation(fields: [core_id, core_kind], references: [id, kind], onDelete: Restrict, onUpdate: NoAction)
+  nav_edges       nav_edges?       @relation(fields: [edge_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  event_nav_edges event_nav_edges? @relation(fields: [event_id, event_edge_id], references: [event_id, id], onDelete: Cascade, onUpdate: NoAction)
+  event_nav_nodes event_nav_nodes? @relation(fields: [event_id, event_node_id], references: [event_id, id], onDelete: Cascade, onUpdate: NoAction)
+  events          events?          @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  nav_nodes       nav_nodes?       @relation(fields: [node_id, node_kind], references: [id, kind], onDelete: Restrict, onUpdate: NoAction)
+  rooms           rooms?           @relation(fields: [room_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@schema("quasar_q04")
+}
+
+model vertical_core_landings {
+  core_id        String
+  building_id    String
+  floor_id       String
+  floor_level    Int
+  nav_nodes      nav_nodes[]
+  vertical_cores vertical_cores @relation(fields: [core_id, building_id], references: [id, building_id], onDelete: Cascade, onUpdate: NoAction)
+  floors         floors         @relation(fields: [floor_id, building_id, floor_level], references: [id, building_id, level], onUpdate: NoAction)
+
+  @@id([core_id, floor_id])
+  @@unique([core_id, building_id, floor_id, floor_level])
+  @@schema("quasar_q04")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model vertical_cores {
+  id                     String                   @id
+  building_id            String
+  kind                   String
+  nav_edges              nav_edges[]
+  nav_nodes              nav_nodes[]
+  temporary_conditions   temporary_conditions[]
+  vertical_core_landings vertical_core_landings[]
+  buildings              buildings                @relation(fields: [building_id], references: [id], onUpdate: NoAction)
+
+  @@unique([id, building_id])
+  @@unique([id, building_id, kind])
+  @@unique([id, kind])
+  @@schema("quasar_q04")
+}
