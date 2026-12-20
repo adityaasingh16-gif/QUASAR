@@ -7,27 +7,12 @@ import { DirectoryCategory } from '../data/campusData';
 
 export function VppcoeEmblem({ className = 'w-7 h-7' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+    <img
+      src="/logos/vppcoe-va-emblem.png"
+      alt=""
       className={className}
       aria-hidden="true"
-    >
-      {/* Outer architectural hexagon frame */}
-      <path
-        d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z"
-        stroke="#F97316"
-        strokeWidth="2"
-      />
-      {/* 7-level floor strata lines inside emblem */}
-      <path d="M12 15H28" stroke="#38BDF8" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M10 20H30" stroke="#F8FAFC" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M12 25H28" stroke="#F97316" strokeWidth="1.6" strokeLinecap="round" />
-      {/* Vertical structural axis */}
-      <path d="M20 8V32" stroke="#F8FAFC" strokeWidth="1.4" strokeOpacity="0.65" />
-      <circle cx="20" cy="20" r="2.2" fill="#22D3EE" />
-    </svg>
+    />
   );
 }
 
