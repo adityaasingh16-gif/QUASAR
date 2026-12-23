@@ -26,6 +26,7 @@ export interface Phase4Options {
   admin: AdminService;
   allowedOrigins: string[];
   secureCookies: boolean;
+  crossSiteCookies?: boolean;
 }
 
 export interface Phase5Options {
@@ -84,32 +85,32 @@ function roomFilters(req: Request): RoomFilters {
   };
 }
 
-function setCsrfCookie(res: Response, csrfToken: string, secure: boolean) {
+function setCsrfCookie(res: Response, csrfToken: string, secure: boolean, sameSite: 'Lax' | 'None' = 'Lax') {
   // Clear any legacy /api/v1-scoped CSRF cookie first to prevent stale duplicate cookies.
   res.append('Set-Cookie', serializeCookie(CSRF_COOKIE_NAME, '', {
-    httpOnly: false, secure, sameSite: 'Lax', path: '/api/v1', maxAgeSeconds: 0,
+    httpOnly: false, secure, sameSite, path: '/api/v1', maxAgeSeconds: 0,
   }));
   res.append('Set-Cookie', serializeCookie(CSRF_COOKIE_NAME, csrfToken, {
-    httpOnly: false, secure, sameSite: 'Lax', path: '/', maxAgeSeconds: SESSION_ABSOLUTE_SECONDS,
+    httpOnly: false, secure, sameSite, path: '/', maxAgeSeconds: SESSION_ABSOLUTE_SECONDS,
   }));
 }
 
-function setSessionCookies(res: Response, sessionToken: string, csrfToken: string, secure: boolean) {
+function setSessionCookies(res: Response, sessionToken: string, csrfToken: string, secure: boolean, sameSite: 'Lax' | 'None' = 'Lax') {
   res.append('Set-Cookie', serializeCookie(SESSION_COOKIE_NAME, sessionToken, {
-    httpOnly: true, secure, sameSite: 'Lax', path: '/api/v1', maxAgeSeconds: SESSION_ABSOLUTE_SECONDS,
+    httpOnly: true, secure, sameSite, path: '/api/v1', maxAgeSeconds: SESSION_ABSOLUTE_SECONDS,
   }));
-  setCsrfCookie(res, csrfToken, secure);
+  setCsrfCookie(res, csrfToken, secure, sameSite);
 }
 
-function clearSessionCookies(res: Response, secure: boolean) {
+function clearSessionCookies(res: Response, secure: boolean, sameSite: 'Lax' | 'None' = 'Lax') {
   res.append('Set-Cookie', serializeCookie(SESSION_COOKIE_NAME, '', {
-    httpOnly: true, secure, sameSite: 'Lax', path: '/api/v1', maxAgeSeconds: 0,
+    httpOnly: true, secure, sameSite, path: '/api/v1', maxAgeSeconds: 0,
   }));
   res.append('Set-Cookie', serializeCookie(CSRF_COOKIE_NAME, '', {
-    httpOnly: false, secure, sameSite: 'Lax', path: '/', maxAgeSeconds: 0,
+    httpOnly: false, secure, sameSite, path: '/', maxAgeSeconds: 0,
   }));
   res.append('Set-Cookie', serializeCookie(CSRF_COOKIE_NAME, '', {
-    httpOnly: false, secure, sameSite: 'Lax', path: '/api/v1', maxAgeSeconds: 0,
+    httpOnly: false, secure, sameSite, path: '/api/v1', maxAgeSeconds: 0,
   }));
 }
 
@@ -144,6 +145,7 @@ export function createApp(
         res.set('Vary', 'Origin');
         res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
         res.set('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token, If-Match');
+        res.set('Access-Control-Expose-Headers', 'X-CSRF-Token');
         if (req.method === 'OPTIONS') {
           res.status(204).end();
           return;
@@ -354,7 +356,8 @@ export function createApp(
 
   // --- Phase 4 Authentication, CSRF, Origin & Admin routes ---
   if (phase4) {
-    const { auth, admin, secureCookies } = phase4;
+    const { auth, admin, secureCookies, crossSiteCookies } = phase4;
+    const cookieSameSite: 'Lax' | 'None' = secureCookies && crossSiteCookies ? 'None' : 'Lax';
     const jsonBody = express.json({ limit: '64kb' });
 
     const requireOrigin = (req: Request) => {
@@ -368,7 +371,8 @@ export function createApp(
       const cookies = parseCookies(req.headers.cookie);
       const session = await auth.authenticate(cookies[SESSION_COOKIE_NAME]);
       if (session.rotated) {
-        setSessionCookies(res, session.rotated.sessionToken, session.rotated.csrfToken, secureCookies);
+        setSessionCookies(res, session.rotated.sessionToken, session.rotated.csrfToken, secureCookies, cookieSameSite);
+        res.set('X-CSRF-Token', session.rotated.csrfToken);
       }
       res.locals.adminSession = session;
       next();
@@ -395,13 +399,14 @@ export function createApp(
       }
       const clientKey = req.ip || 'unknown';
       const result = await auth.login(body.email, body.password, clientKey);
-      setSessionCookies(res, result.sessionToken, result.csrfToken, secureCookies);
+      setSessionCookies(res, result.sessionToken, result.csrfToken, secureCookies, cookieSameSite);
+      res.set('X-CSRF-Token', result.csrfToken);
       res.json({ user: result.user });
     });
 
     router.post('/auth/logout', requireSession, requireCsrf, async (_req, res) => {
       await auth.logout(getSession(res).sessionId);
-      clearSessionCookies(res, secureCookies);
+      clearSessionCookies(res, secureCookies, cookieSameSite);
       res.status(204).end();
     });
 
@@ -411,7 +416,8 @@ export function createApp(
         const cookies = parseCookies(req.headers.cookie);
         const existingCsrf = cookies[CSRF_COOKIE_NAME];
         if (existingCsrf && auth.verifyCsrfToken(s, existingCsrf)) {
-          setCsrfCookie(res, existingCsrf, secureCookies);
+          setCsrfCookie(res, existingCsrf, secureCookies, cookieSameSite);
+          res.set('X-CSRF-Token', existingCsrf);
         }
       }
       res.json({

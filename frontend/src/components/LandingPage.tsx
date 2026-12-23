@@ -3,7 +3,6 @@ import { CATEGORY_META, DirectoryCategory, FLOORS, type FloorNumber } from '../d
 import { useCampusStore } from '../store/useCampusStore';
 import { CategoryPictogram, VppcoeEmblem } from './BrandAssets';
 import { VppAtlasMap } from '../vppAtlas/VppAtlasMap';
-import { DownloadProjectZipButton } from './DownloadProjectZipButton';
 import { useEffect, useState } from 'react';
 import { loadOverview, useCampusApi } from '../data/campusApi';
 import { CampusUpdates } from './CampusUpdates';
@@ -97,18 +96,19 @@ export function LandingPage() {
         {/* Contrast Gradient Scrim for 4.5:1+ Legibility */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#070A10] via-[#070A10]/88 to-transparent lg:w-[68%]"
+          className="absolute inset-0 bg-gradient-to-r from-[#070A10] via-[#070A10]/90 to-[#070A10]/30 lg:w-[70%]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#070A10] to-transparent"
+          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#070A10] to-transparent"
         />
 
         {/* Hero Foreground Content */}
-        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-6 py-16 lg:py-24">
+        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
           <div className="max-w-2xl space-y-6">
-            <div className="text-xs font-mono tracking-wider text-orange-400">
-              VASANTDADA PATIL PRATISHTHAN&apos;S COLLEGE OF ENGINEERING &amp; VISUAL ARTS · QUASAR 5.0
+            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#0B101B]/90 border border-orange-500/30 text-[11px] font-mono tracking-wider text-orange-300">
+              <VppcoeEmblem className="w-4 h-4" />
+              <span>VPPCOE&amp;VA · QUASAR 5.0 DIGITAL CAMPUS</span>
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
@@ -330,7 +330,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection('navigate')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-xs font-semibold text-cyan-300 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-xs font-semibold text-cyan-300 transition-colors cursor-pointer"
               >
                 <MapPin className="w-3.5 h-3.5" />
                 Try Multi-Floor Wayfinding
@@ -338,12 +338,19 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection('qr')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition-colors cursor-pointer"
               >
                 <Smartphone className="w-3.5 h-3.5" />
                 QR Signage &amp; Mobile Companion
               </button>
-              <DownloadProjectZipButton />
+              <button
+                type="button"
+                onClick={() => setActiveSection('directory')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/30 text-xs font-semibold text-orange-300 transition-colors cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                Browse Room Directory
+              </button>
             </div>
           </div>
 
@@ -400,9 +407,18 @@ export function LandingPage() {
         </div>
       </section>
 
-      <footer className="max-w-[1280px] mx-auto px-6 py-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
-        <div>VPPCOE&amp;VA Digital Campus · QUASAR 5.0</div>
-        <DownloadProjectZipButton label="Download Source Code (.zip)" />
+      <footer className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="flex items-center gap-2.5">
+          <VppcoeEmblem className="w-6 h-6" />
+          <span>Vasantdada Patil Pratishthan&apos;s College of Engineering &amp; Visual Arts · QUASAR 5.0</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="button" onClick={() => setActiveSection('campus3d')} className="hover:text-white transition-colors cursor-pointer">3D Campus</button>
+          <button type="button" onClick={() => setActiveSection('directory')} className="hover:text-white transition-colors cursor-pointer">Directory</button>
+          <button type="button" onClick={() => setActiveSection('navigate')} className="hover:text-white transition-colors cursor-pointer">Navigate</button>
+          <button type="button" onClick={() => setActiveSection('qr')} className="hover:text-white transition-colors cursor-pointer">QR &amp; Mobile</button>
+          <button type="button" onClick={() => setActiveSection('admin')} className="hover:text-white transition-colors cursor-pointer">Admin</button>
+        </div>
       </footer>
     </div>
   );

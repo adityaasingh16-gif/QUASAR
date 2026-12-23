@@ -6,7 +6,6 @@ import { resolveQrCode, trackAnalyticsEvent, useCampusApi } from '../data/campus
 import { findCatalogRoom, floorName, resolveQrRoom, roomHash, useCampusCatalog } from '../data/campusCatalog';
 import { useCampusStore } from '../store/useCampusStore';
 import { VppcoeEmblem } from './BrandAssets';
-import { DownloadProjectZipButton } from './DownloadProjectZipButton';
 
 export function QrAndMobilePage() {
   const setActiveSection = useCampusStore((s) => s.setActiveSection);
@@ -205,7 +204,6 @@ export function QrAndMobilePage() {
               or scan a campus QR marker to launch directly into its 3D location and route.
             </p>
           </div>
-          <DownloadProjectZipButton label="Download Source (.zip)" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

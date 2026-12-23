@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Lock, LogOut, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { VppcoeEmblem } from './BrandAssets';
 import { RevisionList } from './RevisionList';
 import { AdminUsersListState } from './AdminUsersListState';
 import { campusLocalInput, campusTimeWindow, formatCampusTime } from '../data/campusTime';
@@ -232,14 +233,17 @@ export function AdminDashboardPage() {
 
   if (!admin) {
     return (
-      <div className="max-w-md mx-auto px-6 py-16">
-        <div className="rounded-2xl border border-white/10 bg-[#0B101B] p-6 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 grid place-items-center text-orange-400">
-              <Lock className="w-5 h-5" />
+      <div className="max-w-md mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div className="rounded-2xl border border-white/10 bg-[#0B101B] p-6 sm:p-7 space-y-5 shadow-2xl shadow-black/40">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 p-1.5 grid place-items-center shrink-0">
+              <VppcoeEmblem className="w-full h-full" />
             </div>
             <div>
-              <div className="text-[10px] font-mono tracking-widest text-orange-400">QUASAR 5.0 · PROTECTED</div>
+              <div className="text-[10px] font-mono tracking-widest text-orange-400 flex items-center gap-1.5">
+                <Lock className="w-3 h-3" />
+                VPPCOE&amp;VA · QUASAR ADMIN
+              </div>
               <h1 className="text-xl font-bold text-white">Administrator Sign In</h1>
             </div>
           </div>

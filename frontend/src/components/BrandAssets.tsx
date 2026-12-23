@@ -5,12 +5,12 @@ import { DirectoryCategory } from '../data/campusData';
  * designed with unified geometric line weight and midnight/orange/cyan visual language.
  */
 
-export function VppcoeEmblem({ className = 'w-7 h-7' }: { className?: string }) {
+export function VppcoeEmblem({ className = 'w-8 h-8' }: { className?: string }) {
   return (
     <img
       src="/logos/vppcoe-va-emblem.png"
-      alt=""
-      className={className}
+      alt="VPPCOE&VA Emblem"
+      className={`object-contain select-none shrink-0 ${className}`}
       aria-hidden="true"
     />
   );

@@ -84,6 +84,8 @@ export class AdminApiError extends Error {
   }
 }
 
+let memoryCsrfToken = '';
+
 export function readCsrfCookie(cookieHeader?: string): string {
   const raw = cookieHeader ?? (typeof document !== 'undefined' ? document.cookie : '');
   for (const part of raw.split(';')) {
@@ -94,7 +96,7 @@ export function readCsrfCookie(cookieHeader?: string): string {
       return decodeURIComponent(part.slice(idx + 1).trim());
     }
   }
-  return '';
+  return cookieHeader === undefined ? memoryCsrfToken : '';
 }
 
 async function adminRequest<T>(
@@ -126,7 +128,15 @@ async function adminRequest<T>(
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
 
-  if (res.status === 204) return undefined as T;
+  const nextCsrf = res.headers?.get?.('X-CSRF-Token');
+  if (nextCsrf) {
+    memoryCsrfToken = nextCsrf;
+  }
+
+  if (res.status === 204) {
+    if (path === '/auth/logout') memoryCsrfToken = '';
+    return undefined as T;
+  }
 
   let json: unknown = null;
   try {
@@ -137,10 +147,13 @@ async function adminRequest<T>(
 
   if (!res.ok) {
     const err = (json as { error?: { code?: string; message?: string } } | null)?.error;
+    const fallbackMessage = res.status === 404 && path.startsWith('/auth/')
+      ? 'Administrator authentication is not enabled on the backend (SESSION_HMAC_KEY is not configured).'
+      : `Request failed (${res.status})`;
     throw new AdminApiError(
       res.status,
       err?.code ?? 'REQUEST_FAILED',
-      err?.message ?? `Request failed (${res.status})`,
+      res.status === 404 && path.startsWith('/auth/') ? fallbackMessage : (err?.message ?? fallbackMessage),
     );
   }
 

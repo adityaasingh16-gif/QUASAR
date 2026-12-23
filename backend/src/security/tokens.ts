@@ -64,7 +64,7 @@ export function parseCookies(header: string | undefined): Record<string, string>
 export interface CookieOptions {
   httpOnly: boolean;
   secure: boolean;
-  sameSite: 'Lax' | 'Strict';
+  sameSite: 'Lax' | 'Strict' | 'None';
   path: string;
   maxAgeSeconds: number;
 }

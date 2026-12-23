@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Compass, Layers, Navigation, QrCode, Search, Palette } from 'lucide-react';
+import { BookOpen, Compass, Layers, Lock, Navigation, QrCode, Search, Palette } from 'lucide-react';
 import { FloorNumber } from './data/campusData';
 import { roomHash, useCampusCatalog } from './data/campusCatalog';
 import { resolveNavigationReference, resolveRoomReference } from './data/legacyRoomLinks';
@@ -137,17 +137,24 @@ export default function App() {
       <SearchFinderModal />
 
       {/* Clean 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 h-16 px-4 sm:px-6 bg-[#070A10]/95 border-b border-white/10 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-40 h-16 px-4 sm:px-6 bg-[#070A10]/95 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
           onClick={() => setActiveSection('landing')}
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-500 rounded-md"
         >
-          <VppcoeEmblem className="w-7 h-7 shrink-0" />
-          <span className="font-display text-lg font-bold tracking-tight text-white">
-            VPPCOE&amp;VA
-          </span>
+          <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 p-1 flex items-center justify-center shrink-0">
+            <VppcoeEmblem className="w-full h-full" />
+          </div>
+          <div className="leading-tight">
+            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white block">
+              VPPCOE&amp;VA
+            </span>
+            <span className="hidden sm:block text-[10px] font-mono tracking-widest text-orange-400/90 uppercase">
+              QUASAR Campus Twin
+            </span>
+          </div>
         </button>
 
         {/* Zone 2: 5 Concise Single-Line Navigation Links */}
@@ -174,12 +181,24 @@ export default function App() {
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Single Primary Action + Mobile Admin Access */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveSection('admin')}
+            aria-label="Administrator Sign In"
+            className={`lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors cursor-pointer ${
+              activeSection === 'admin'
+                ? 'bg-orange-500/20 border-orange-500/50 text-orange-300'
+                : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Lock className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Find Room</span>

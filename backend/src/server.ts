@@ -36,11 +36,15 @@ async function main() {
   if (process.env.SESSION_HMAC_KEY) {
     const keyRing = loadKeyRingFromEnv(process.env);
     const secureCookies = process.env.NODE_ENV === 'production';
+    const crossSiteCookies = secureCookies && allowedOrigins.some(
+      o => !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(o),
+    );
     phase4 = {
       auth: createAuthService(createPgAuthRepository(db), keyRing),
       admin: createAdminService(createPgAdminRepository(db)),
       allowedOrigins,
       secureCookies,
+      crossSiteCookies,
     };
   }
 
