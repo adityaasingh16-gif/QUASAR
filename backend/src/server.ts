@@ -11,8 +11,8 @@ import { createPhase67Service } from './services/phase6-7';
 import { loadKeyRingFromEnv } from './security/tokens';
 import { createApp, type Phase4Options, type Phase5Options, type Phase67Options } from './app';
 
-const url = process.env.QUASAR_APP_DATABASE_URL;
-if (!url) throw new Error('QUASAR_APP_DATABASE_URL is required');
+const url = process.env.QUASAR_APP_DATABASE_URL ?? process.env.DATABASE_URL;
+if (!url) throw new Error('QUASAR_APP_DATABASE_URL or DATABASE_URL is required');
 const port = Number(process.env.PORT ?? 3001);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
 
@@ -26,14 +26,15 @@ async function main() {
     throw new Error('Campus database connection could not be established');
   }
 
+  const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? 'http://localhost:3000')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+
   // Enable Phase 4 Auth/Admin routes only when SESSION_HMAC_KEY is explicitly configured.
   let phase4: Phase4Options | undefined;
   if (process.env.SESSION_HMAC_KEY) {
     const keyRing = loadKeyRingFromEnv(process.env);
-    const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? 'http://localhost:3000')
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean);
     const secureCookies = process.env.NODE_ENV === 'production';
     phase4 = {
       auth: createAuthService(createPgAuthRepository(db), keyRing),
@@ -56,7 +57,7 @@ async function main() {
     service: createPhase67Service(createPgPhase67Repository(db)),
   };
 
-  const server = createApp(service, phase4, phase5, phase67).listen(port, () => {
+  const server = createApp(service, phase4, phase5, phase67, allowedOrigins).listen(port, '0.0.0.0', () => {
     console.log(JSON.stringify({ event: 'listening', port, phase4Enabled: Boolean(phase4), phase5Enabled: true, phase67Enabled: true }));
   });
 

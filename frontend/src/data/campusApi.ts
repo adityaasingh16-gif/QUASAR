@@ -1,13 +1,19 @@
 import type { Campus, CampusRepository, Floor, Pt, Room } from '../vppAtlas/data';
 
-const environment = (import.meta as ImportMeta & { env?: { VITE_QUASAR_DATA_SOURCE?: string } }).env;
+const environment = (import.meta as ImportMeta & { env?: { VITE_QUASAR_DATA_SOURCE?: string; VITE_API_BASE_URL?: string } }).env;
 export const useCampusApi = environment?.VITE_QUASAR_DATA_SOURCE === 'api';
+const apiBaseUrl = (environment?.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${apiBaseUrl}/api/v1${normalizedPath}`;
+}
 
 type FloorSummary = { level: number; name: string };
 type DirectoryResult = { rooms: Room[]; floors: FloorSummary[]; categories: string[]; total: number };
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/api/v1' + path, { signal });
+  const response = await fetch(apiUrl(path), { signal });
   if (!response.ok) throw new Error('Campus data could not be loaded.');
   return await response.json() as T;
 }
@@ -187,7 +193,7 @@ export async function trackAnalyticsEvent(payload: {
 }, apiMode = useCampusApi) {
   if (!apiMode) return;
   try {
-    await fetch('/api/v1/analytics/events', {
+    await fetch(apiUrl('/analytics/events'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -206,7 +212,7 @@ export async function submitResearchObservation(payload: {
   floorLevel?: number | null;
 }) {
   if (!useCampusApi) return null;
-  const res = await fetch('/api/v1/research/observations', {
+  const res = await fetch(apiUrl('/research/observations'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -223,7 +229,7 @@ export async function submitUsabilityTestSession(payload: {
   feedback?: string | null;
 }) {
   if (!useCampusApi) return null;
-  const res = await fetch('/api/v1/research/usability-tests', {
+  const res = await fetch(apiUrl('/research/usability-tests'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

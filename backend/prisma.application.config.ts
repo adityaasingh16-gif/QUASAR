@@ -1,6 +1,6 @@
 
 import "dotenv/config";
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig } from 'prisma/config';
 
 // Separate configuration for the application development database.
 export default defineConfig({
@@ -9,6 +9,6 @@ export default defineConfig({
     path: 'prisma/application-migrations'
   },
   datasource: {
-    url: env('QUASAR_DEV_DATABASE_URL')
+    url: process.env.QUASAR_APP_DATABASE_URL ?? process.env.DATABASE_URL ?? process.env.QUASAR_DEV_DATABASE_URL
   },
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadActiveAnnouncements, loadEvents, useCampusApi, type LiveAnnouncement, type LiveEvent } from '../data/campusApi';
+import { apiUrl, loadActiveAnnouncements, loadEvents, useCampusApi, type LiveAnnouncement, type LiveEvent } from '../data/campusApi';
 import { formatCampusTime } from '../data/campusTime';
 
 type Feed<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: T[] };
@@ -58,7 +58,7 @@ export function CampusUpdates() {
     const refresh = () => setAttempt(n => n + 1);
     const timer = window.setInterval(refresh, 15000);
     window.addEventListener('focus', refresh);
-    const stream = typeof EventSource === 'undefined' ? null : new EventSource('/api/v1/events/stream');
+    const stream = typeof EventSource === 'undefined' ? null : new EventSource(apiUrl('/events/stream'));
     const update = (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data) as { domain?: string };

@@ -1,6 +1,8 @@
 import { parseRevisionRows } from './revisionRows';
 import { parseAdminUserRows } from './adminUserRows';
 
+import { apiUrl } from './campusApi';
+
 export type AdminRole =
   | 'super_admin'
   | 'campus_editor'
@@ -117,7 +119,7 @@ async function adminRequest<T>(
     headers['If-Match'] = `"${options.ifMatchVersion}"`;
   }
 
-  const res = await fetch('/api/v1' + path, {
+  const res = await fetch(apiUrl(path), {
     method,
     headers,
     credentials: 'include',

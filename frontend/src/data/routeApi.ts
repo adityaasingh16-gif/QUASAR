@@ -1,6 +1,6 @@
 import type { Campus, NavNode } from '../vppAtlas/data';
 import { findRoute, type Route } from '../vppAtlas/nav';
-import { loadActiveConditions, useCampusApi } from './campusApi';
+import { apiUrl, loadActiveConditions, useCampusApi } from './campusApi';
 
 export type RouteResult = Route & {
   fromNodeId: string;
@@ -25,7 +25,7 @@ export function watchRouteRevision(route: RouteResult, onChange: () => void, api
     if (document.hidden || checking || changed) return;
     checking = true;
     try {
-      const response = await fetch('/api/v1/navigation/graph', {
+      const response = await fetch(apiUrl('/navigation/graph'), {
         signal: controller.signal, headers: { 'If-None-Match': expected }, cache: 'no-store',
       });
       if (response.ok && response.headers.get('ETag') && response.headers.get('ETag') !== expected) {
@@ -49,7 +49,7 @@ export function watchRouteRevision(route: RouteResult, onChange: () => void, api
   document.addEventListener('visibilitychange', onFocus);
   let es: EventSource | null = null;
   if (typeof EventSource !== 'undefined') {
-    es = new EventSource('/api/v1/events/stream');
+    es = new EventSource(apiUrl('/events/stream'));
     const onOutbox = (evt: MessageEvent) => {
       try {
         const data = JSON.parse(evt.data) as { domain?: string };
@@ -92,7 +92,7 @@ export async function loadRoute(
 export async function requestApiRoute(
   fromNodeId: string, toTargetId: string, accessible: boolean, signal: AbortSignal,
 ): Promise<RouteResult> {
-  const response = await fetch('/api/v1/routes/compute', {
+  const response = await fetch(apiUrl('/routes/compute'), {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ fromNodeId, toTargetId, accessible }),
   });

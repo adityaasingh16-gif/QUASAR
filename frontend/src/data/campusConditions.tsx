@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { loadActiveConditions, useCampusApi, type ActiveCondition } from './campusApi';
+import { apiUrl, loadActiveConditions, useCampusApi, type ActiveCondition } from './campusApi';
 
 export type ConditionFeed = { status: 'loading' | 'ready' | 'error' | 'offline'; items: ActiveCondition[] };
 const initial: ConditionFeed = { status: useCampusApi ? 'loading' : 'offline', items: [] };
@@ -31,7 +31,7 @@ export function CampusConditionsProvider({ children }: { children: ReactNode }) 
     const poll = window.setInterval(() => { void refresh(); }, 15000);
     const onFocus = () => { void refresh(); };
     window.addEventListener('focus', onFocus);
-    const stream = typeof EventSource === 'undefined' ? null : new EventSource('/api/v1/events/stream');
+    const stream = typeof EventSource === 'undefined' ? null : new EventSource(apiUrl('/events/stream'));
     const onUpdate = (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data) as { domain?: string };

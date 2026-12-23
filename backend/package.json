@@ -4,6 +4,8 @@
   "description": "Backend API for QUASAR 5.0 Campus Wayfinding",
   "main": "index.js",
   "scripts": {
+    "prisma:generate": "prisma generate --config prisma.application.config.ts && prisma generate --config prisma7.config.ts",
+    "build": "npm run prisma:generate && npm run typecheck",
     "start": "tsx src/server.ts",
     "test": "tsx --test test/*.test.mjs test/*.test.ts",
     "typecheck": "tsc --noEmit"

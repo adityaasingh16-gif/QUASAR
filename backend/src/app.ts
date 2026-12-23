@@ -118,6 +118,7 @@ export function createApp(
   phase4?: Phase4Options,
   phase5?: Phase5Options,
   phase67?: Phase67Options,
+  corsAllowedOrigins?: string[],
 ) {
   const app = express();
   app.disable('x-powered-by');
@@ -128,7 +129,9 @@ export function createApp(
   });
 
   const allowedOriginSet = new Set(
-    (phase4?.allowedOrigins ?? []).map(o => normalizeOrigin(o)).filter((o): o is string => Boolean(o)),
+    [...(phase4?.allowedOrigins ?? []), ...(corsAllowedOrigins ?? [])]
+      .map(o => normalizeOrigin(o))
+      .filter((o): o is string => Boolean(o)),
   );
 
   // Exact-origin credentialed CORS (never wildcard `*` for authenticated routes).
